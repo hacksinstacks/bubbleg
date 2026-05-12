@@ -1,26 +1,179 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #ffe194;
+  --foreground: #212121;
+  --bubble-maroon: #a62446;
+  --bubble-ink: #212121;
+  --bubble-paper: #fcf8e8;
+  --bubble-yellow: #ffe194;
+  --bubble-orange: #ff6a00;
+  --bubble-tan: #ddb389;
+  --bubble-food: #eedac1;
+  --bubble-green: #3b7e4f;
+  --bubble-blue: #4a89bf;
+  --bubble-purple: #8662b0;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: Arial, "Noto Sans Devanagari", Helvetica, sans-serif;
+  --font-mono: "Courier New", monospace;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: Arial, "Noto Sans Devanagari", Helvetica, sans-serif;
+}
+
+::selection {
+  background: var(--bubble-maroon);
+  color: #fff;
+}
+
+button,
+a,
+input,
+textarea,
+select {
+  letter-spacing: 0;
+}
+
+.bubble-page {
+  min-height: 100vh;
+  background:
+    linear-gradient(rgba(33, 33, 33, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(33, 33, 33, 0.06) 1px, transparent 1px),
+    radial-gradient(circle at top left, rgba(255, 106, 0, 0.22), transparent 30rem),
+    var(--bubble-yellow);
+  background-size: 32px 32px, 32px 32px, auto, auto;
+}
+
+.bubble-paper {
+  background:
+    linear-gradient(rgba(166, 36, 70, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(33, 33, 33, 0.05) 1px, transparent 1px),
+    var(--bubble-paper);
+  background-size: 28px 28px;
+}
+
+.bubble-card {
+  border: 2px solid var(--bubble-ink);
+  border-radius: 8px;
+  background: var(--bubble-paper);
+  box-shadow: 6px 6px 0 rgba(33, 33, 33, 0.18);
+}
+
+.bubble-card-maroon {
+  border-color: var(--bubble-maroon);
+  background: var(--bubble-maroon);
+  color: white;
+}
+
+.bubble-card-orange {
+  border-color: var(--bubble-orange);
+  background: var(--bubble-orange);
+  color: white;
+}
+
+.bubble-card-yellow {
+  border-color: var(--bubble-maroon);
+  background: var(--bubble-yellow);
+}
+
+.bubble-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 2px solid var(--bubble-ink);
+  border-radius: 8px;
+  background: var(--bubble-maroon);
+  color: white;
+  font-weight: 800;
+  box-shadow: 4px 4px 0 rgba(33, 33, 33, 0.22);
+  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.bubble-button:hover {
+  background: #872b3f;
+  box-shadow: 2px 2px 0 rgba(33, 33, 33, 0.24);
+  transform: translate(2px, 2px);
+}
+
+.bubble-button-orange {
+  background: var(--bubble-orange);
+}
+
+.bubble-button-orange:hover {
+  background: #df5d00;
+}
+
+.bubble-button-quiet {
+  background: var(--bubble-paper);
+  color: var(--bubble-ink);
+}
+
+.bubble-button-quiet:hover {
+  background: #fff4c7;
+}
+
+.bubble-input {
+  width: 100%;
+  border: 2px solid rgba(33, 33, 33, 0.72);
+  border-radius: 8px;
+  background: #fffaf0;
+  color: var(--bubble-ink);
+  outline: none;
+}
+
+.bubble-input:focus {
+  border-color: var(--bubble-maroon);
+  box-shadow: 0 0 0 3px rgba(166, 36, 70, 0.18);
+}
+
+.bubble-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 2px solid var(--bubble-ink);
+  border-radius: 999px;
+  background: #fffaf0;
+  color: var(--bubble-ink);
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1;
+  padding: 0.4rem 0.65rem;
+}
+
+.bubble-section-title {
+  color: var(--bubble-ink);
+  font-weight: 900;
+  letter-spacing: 0;
+}
+
+.bubble-underline {
+  border-bottom: 3px double currentColor;
+}
+
+.bubble-table {
+  width: 100%;
+  border-collapse: collapse;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.bubble-table th,
+.bubble-table td {
+  border: 1.5px solid rgba(33, 33, 33, 0.75);
+  padding: 0.75rem;
+  text-align: left;
+}
+
+.bubble-table th {
+  background: #f7e7bb;
+  font-size: 0.78rem;
+  text-transform: uppercase;
 }
