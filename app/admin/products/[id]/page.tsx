@@ -1,7 +1,7 @@
 'use client';
 
 import { useParams } from 'next/navigation';
-import ProductFormComponent from '@/components/ProductFormComponent';
+import ProductFormComponent from '@/components/admin-features/ProductFormComponent';
 
 export default function EditProductPage() {
   const params = useParams();

@@ -46,9 +46,17 @@ select {
   background:
     linear-gradient(rgba(33, 33, 33, 0.06) 1px, transparent 1px),
     linear-gradient(90deg, rgba(33, 33, 33, 0.06) 1px, transparent 1px),
-    radial-gradient(circle at top left, rgba(255, 106, 0, 0.22), transparent 30rem),
+    radial-gradient(
+      circle at top left,
+      rgba(255, 106, 0, 0.22),
+      transparent 30rem
+    ),
     var(--bubble-yellow);
-  background-size: 32px 32px, 32px 32px, auto, auto;
+  background-size:
+    32px 32px,
+    32px 32px,
+    auto,
+    auto;
 }
 
 .bubble-paper {
@@ -94,7 +102,10 @@ select {
   color: white;
   font-weight: 800;
   box-shadow: 4px 4px 0 rgba(33, 33, 33, 0.22);
-  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    background 160ms ease;
 }
 
 .bubble-button:hover {

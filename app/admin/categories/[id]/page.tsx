@@ -1,7 +1,7 @@
 'use client';
 
 import { useParams } from 'next/navigation';
-import CategoryFormComponent from '@/components/CategoryFormComponent';
+import CategoryFormComponent from '@/components/admin-features/CategoryFormComponent';
 
 export default function EditCategoryPage() {
   const params = useParams();

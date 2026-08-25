@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useTranslation } from 'next-i18next';
-import BubbleCard from './BubbleCard';
+import BubbleCard from '../brand/BubbleCard';
 
 interface ProductCardProps {
   id: string;

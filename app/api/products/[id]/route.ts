@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { DatabaseAdapter, initializeDatabase } from '@/lib/db-bridge';
 import { verifyToken } from '@/lib/jwt';
 import { getErrorMessage } from '@/lib/api-error';
+import { serializeProduct } from '@/lib/api-serializers';
+import type { Product } from '@/lib/db/schema';
 
 export async function GET(
   request: NextRequest,
@@ -20,7 +22,7 @@ export async function GET(
       );
     }
 
-    return NextResponse.json({ data }, { status: 200 });
+    return NextResponse.json({ data: serializeProduct(data) }, { status: 200 });
   } catch (error: unknown) {
     return NextResponse.json(
       { error: getErrorMessage(error) },
@@ -50,16 +52,23 @@ export async function PUT(
 
     await initializeDatabase();
 
-    const data = await DatabaseAdapter.updateProduct(id, {
+    const updateData = {
       name,
       description,
       price,
-      categoryId: categoryId || category_id,
-      imageUrl: imageUrl || image_url,
-      stockQuantity: stockQuantity || stock_quantity,
-    } as any);
+      categoryId: categoryId ?? category_id,
+      imageUrl: imageUrl ?? image_url,
+      stockQuantity: stockQuantity ?? stock_quantity,
+    };
 
-    return NextResponse.json({ data }, { status: 200 });
+    const data = await DatabaseAdapter.updateProduct(
+      id,
+      Object.fromEntries(
+        Object.entries(updateData).filter(([, value]) => value !== undefined)
+      ) as Partial<Product>
+    );
+
+    return NextResponse.json({ data: serializeProduct(data) }, { status: 200 });
   } catch (error: unknown) {
     return NextResponse.json(
       { error: getErrorMessage(error) },

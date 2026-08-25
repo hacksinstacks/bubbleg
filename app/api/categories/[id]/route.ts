@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { DatabaseAdapter, initializeDatabase } from '@/lib/db-bridge';
 import { verifyToken } from '@/lib/jwt';
 import { getErrorMessage } from '@/lib/api-error';
+import { serializeCategory } from '@/lib/api-serializers';
+import type { Category } from '@/lib/db/schema';
 
 export async function GET(
   request: NextRequest,
@@ -20,7 +22,7 @@ export async function GET(
       );
     }
 
-    return NextResponse.json({ data }, { status: 200 });
+    return NextResponse.json({ data: serializeCategory(data) }, { status: 200 });
   } catch (error: unknown) {
     return NextResponse.json(
       { error: getErrorMessage(error) },
@@ -50,13 +52,20 @@ export async function PUT(
 
     await initializeDatabase();
 
-    const data = await DatabaseAdapter.updateCategory(id, {
+    const updateData = {
       name,
       description,
-      imageUrl: imageUrl || image_url,
-    } as any);
+      imageUrl: imageUrl ?? image_url,
+    };
 
-    return NextResponse.json({ data }, { status: 200 });
+    const data = await DatabaseAdapter.updateCategory(
+      id,
+      Object.fromEntries(
+        Object.entries(updateData).filter(([, value]) => value !== undefined)
+      ) as Partial<Category>
+    );
+
+    return NextResponse.json({ data: serializeCategory(data) }, { status: 200 });
   } catch (error: unknown) {
     return NextResponse.json(
       { error: getErrorMessage(error) },

@@ -240,12 +240,13 @@ export class DatabaseAdapter {
   static async getAnalytics() {
     const db = getDatabase();
 
-    const totalProducts = await db.query.products.findMany();
-    const totalOrders = await db.query.orders.findMany();
-    const totalUsers = await db.query.users.findMany();
+    // Use select() for plain data without relations
+    const totalProducts = await db.select().from(products);
+    const totalOrders = await db.select().from(orders);
+    const totalUsers = await db.select().from(users);
 
-    const totalRevenue = totalOrders.reduce((sum: number, order: Order) => sum + order.totalPrice, 0);
-    const pendingOrders = totalOrders.filter((order: Order) => order.status === 'pending');
+    const totalRevenue = totalOrders.reduce((sum: number, order: typeof orders.$inferSelect) => sum + order.totalPrice, 0);
+    const pendingOrders = totalOrders.filter((order: typeof orders.$inferSelect) => order.status === 'pending');
 
     return {
       totalProducts: totalProducts.length,

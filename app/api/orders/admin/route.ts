@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { DatabaseAdapter, initializeDatabase } from '@/lib/db-bridge';
 import { verifyToken } from '@/lib/jwt';
 import { getErrorMessage } from '@/lib/api-error';
+import { serializeOrder } from '@/lib/api-serializers';
 
 const allowedStatuses = new Set(['pending', 'confirmed', 'shipped', 'delivered']);
 
@@ -21,7 +22,7 @@ export async function GET(request: NextRequest) {
     await initializeDatabase();
     const data = await DatabaseAdapter.getAllOrders();
 
-    return NextResponse.json({ data }, { status: 200 });
+    return NextResponse.json({ data: data.map(serializeOrder) }, { status: 200 });
   } catch (error: unknown) {
     return NextResponse.json(
       { error: getErrorMessage(error) },
@@ -61,9 +62,9 @@ export async function PUT(request: NextRequest) {
     }
 
     await initializeDatabase();
-    const data = await DatabaseAdapter.updateOrder(finalOrderId, { status: status as any });
+    const data = await DatabaseAdapter.updateOrder(finalOrderId, { status });
 
-    return NextResponse.json({ data }, { status: 200 });
+    return NextResponse.json({ data: serializeOrder(data) }, { status: 200 });
   } catch (error: unknown) {
     return NextResponse.json(
       { error: getErrorMessage(error) },

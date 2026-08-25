@@ -1,20 +1,37 @@
-import { loadEnvConfig } from '@next/env';
+// import { loadEnvConfig } from '@next/env';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import * as schema from './schema';
 
-  loadEnvConfig(process.cwd());
+  // loadEnvConfig(process.cwd());
 // Type definitions
 export type DatabaseType = 'local' | 'supabase';
 
 // Get the database type and connection string
 function getDatabaseConfig(): { type: DatabaseType; url: string } {
   const isLocal = process.env.DATABASE_TYPE === 'local';
-  console.log('is local database:', process.env.DATABASE_TYPE);
-  const url = process.env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/bubble_g';
+  const dbType = isLocal ? 'local' : 'supabase';
+  
+  let url: string;
+  
+  if (isLocal) {
+    url = process.env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/bubble_g';
+  } else {
+    // For Supabase, construct the connection string
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    
+    if (!supabaseUrl || !serviceRoleKey) {
+      throw new Error('Supabase credentials not configured. Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.');
+    }
+    
+    // Extract host from Supabase URL (e.g., https://kdldpdlvcfrjfluahsck.supabase.co -> kdldpdlvcfrjfluahsck.supabase.co)
+    const host = supabaseUrl.replace('https://', '').replace('http://', '');
+    url = `postgresql://postgres:${serviceRoleKey}@${host}:5432/postgres`;
+  }
 
   return {
-    type: isLocal ? 'local' : 'supabase',
+    type: dbType,
     url,
   };
 }

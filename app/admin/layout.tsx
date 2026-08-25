@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import Header from '@/components/Header';
+import Header from '@/components/customer-feature/Header';
 
 export const metadata: Metadata = {
   title: 'Admin | Bubble-G',

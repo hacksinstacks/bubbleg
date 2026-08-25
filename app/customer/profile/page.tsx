@@ -3,12 +3,12 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslation } from 'next-i18next';
-import ProtectedRoute from '@/components/ProtectedRoute';
-import BubbleCard from '@/components/BubbleCard';
+import ProtectedRoute from '@/components/util/ProtectedRoute';
+import BubbleCard from '@/components/brand/BubbleCard';
 import Link from 'next/link';
-import LoyaltyCard from '@/components/LoyaltyCard';
-import RecentRewards from '@/components/RecentRewards';
-import UserProfileCard from '@/components/UserProfileCard';
+import LoyaltyCard from '@/components/customer-feature/LoyaltyCard';
+import RecentRewards from '@/components/customer-feature/RecentRewards';
+import UserProfileCard from '@/components/customer-feature/UserProfileCard';
 
 interface ProfileData {
   user: {
@@ -68,7 +68,7 @@ export default function ProfilePage() {
   }, [router]);
 
   return (
-    <ProtectedRoute requiredRole="admin">
+    <ProtectedRoute requiredRole="customer">
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         {/* Header */}
         <BubbleCard tone="yellow" className="mb-8 p-5 sm:p-6">

@@ -4,8 +4,8 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslation } from 'next-i18next';
 import Link from 'next/link';
-import BrandLogo from '@/components/BrandLogo';
-import BubbleCard from '@/components/BubbleCard';
+import BrandLogo from '@/components/brand/BrandLogo';
+import BubbleCard from '@/components/brand/BubbleCard';
 
 
 //!Features

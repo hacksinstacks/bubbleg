@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import { useTranslation } from 'next-i18next';
 import LanguageSwitcher from './LanguageSwitcher';
-import BrandLogo from './BrandLogo';
+import BrandLogo from '../brand/BrandLogo';
 import { useState } from 'react';
 
 interface HeaderProps {

@@ -1,5 +1,5 @@
 {
-  "name": "next-app",
+  "name": "1.next-app",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -38,6 +38,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "dotenv": "^17.4.2",
     "drizzle-kit": "^0.31.10",
     "eslint": "^9",
     "eslint-config-next": "16.2.2",

@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'next-i18next';
-import ProtectedRoute from '@/components/ProtectedRoute';
+import ProtectedRoute from '@/components/util/ProtectedRoute';
 import Link from 'next/link';
-import BubbleCard from '@/components/BubbleCard';
+import BubbleCard from '@/components/brand/BubbleCard';
 
 interface Stats {
   totalProducts: number;

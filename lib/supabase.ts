@@ -1,10 +1,13 @@
+// ? Title : Supabase Client Setup and Helpers
+// ? Description: This file initializes the Supabase client for both authentication and database operations. It also provides helper functions for common tasks like signing up, signing in, signing out, fetching products, and managing orders. The code includes validation for environment variables and error handling for database operations.
 import { createClient } from '@supabase/supabase-js';
 
+// ? 1. Access environment variables for Supabase configuration
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 
-// Validate environment variables
+//? 1.1 Validate environment variables
 if (!supabaseUrl || !supabaseAnonKey) {
   console.error('❌ Missing Supabase credentials in environment variables!');
   console.error('Please add to .env.local:');
@@ -12,18 +15,19 @@ if (!supabaseUrl || !supabaseAnonKey) {
   console.error('  NEXT_PUBLIC_SUPABASE_ANON_KEY');
   console.error('  SUPABASE_SERVICE_ROLE_KEY (for admin operations)');
 }
-
+//? 1.2 Checking for supabase service role key and warning if not set, 
+//^ since it is required for admin operations but not for client-side auth operations.
 if (!supabaseServiceRoleKey) {
   console.warn('⚠️  SUPABASE_SERVICE_ROLE_KEY not set. Admin operations may not work.');
 }
-
+//? 2. Creating Supabase clients for authentication and admin operations
 export const supabaseAuth = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
     persistSession: false,
     autoRefreshToken: false,
   },
 });
-
+//? 2.1 Creating an admin client. Ps - where we use the service role key
 export const supabaseAdmin = createClient(
   supabaseUrl,
   supabaseServiceRoleKey || supabaseAnonKey,
@@ -34,7 +38,7 @@ export const supabaseAdmin = createClient(
     },
   }
 );
-
+//? 2.1.1 Storing admin client in a separate variable
 export const supabase = supabaseAdmin;
 
 // Auth helpers

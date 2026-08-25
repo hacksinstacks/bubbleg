@@ -20,8 +20,6 @@ export default function ProtectedRoute({ children, requiredRole }: ProtectedRout
   useEffect(() => {
     const checkAuth = async () => {
       const loginPath = requiredRole === 'admin' ? '/auth/admin-login' : '/auth/login';
-      let token = localStorage.getItem('userEmail');
-      console.log('Retrieved token:', token);
       try {
         const response = await fetch('/api/auth/me', {
           credentials: 'include',

@@ -3,6 +3,7 @@ import { DatabaseAdapter, initializeDatabase } from '@/lib/db-bridge';
 import { verifyToken } from '@/lib/jwt';
 import { getErrorMessage } from '@/lib/api-error';
 import { createLoyaltyReward } from '@/lib/loyalty-service';
+import { serializeOrder } from '@/lib/api-serializers';
 
 export async function GET(request: NextRequest) {
   try {
@@ -20,7 +21,7 @@ export async function GET(request: NextRequest) {
     await initializeDatabase();
     const data = await DatabaseAdapter.getUserOrders(decoded.userId);
 
-    return NextResponse.json({ data }, { status: 200 });
+    return NextResponse.json({ data: data.map(serializeOrder) }, { status: 200 });
   } catch (error: unknown) {
     return NextResponse.json(
       { error: getErrorMessage(error) },
@@ -107,7 +108,10 @@ export async function POST(request: NextRequest) {
       orderAmount: totalPrice,
     });
 
-    return NextResponse.json({ data, reward: rewardResult }, { status: 201 });
+    return NextResponse.json(
+      { data: serializeOrder(data), reward: rewardResult },
+      { status: 201 }
+    );
   } catch (error: unknown) {
     return NextResponse.json(
       { error: getErrorMessage(error) },

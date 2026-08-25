@@ -4,8 +4,8 @@ import { use, useEffect, useState } from 'react';
 import { useTranslation } from 'next-i18next';
 import Image from 'next/image';
 import Link from 'next/link';
-import OrderForm from '@/components/OrderForm';
-import BubbleCard from '@/components/BubbleCard';
+import OrderForm from '@/components/customer-feature/OrderForm';
+import BubbleCard from '@/components/brand/BubbleCard';
 
 interface Product {
   id: string;

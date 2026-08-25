@@ -1,11 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useTranslation } from 'next-i18next';
-import ProtectedRoute from '@/components/ProtectedRoute';
-import ImageUpload from '@/components/ImageUpload';
-import BubbleCard from '@/components/BubbleCard';
+import ProtectedRoute from '@/components/util/ProtectedRoute';
+import ImageUpload from '@/components/admin-features/ImageUpload';
+import BubbleCard from '@/components/brand/BubbleCard';
 
 interface Product {
   id: string;
@@ -28,11 +28,7 @@ export default function ProductsPage() {
     image_url: '',
   });
 
-  useEffect(() => {
-    fetchProducts();
-  }, []);
-
-  const fetchProducts = async () => {
+  const fetchProducts = useCallback(async () => {
     try {
       const response = await fetch('/api/products');
       if (response.ok) {
@@ -44,7 +40,15 @@ export default function ProductsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => {
+      void fetchProducts();
+    }, 0);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [fetchProducts]);
 
   const resetForm = () => {
     setFormData({

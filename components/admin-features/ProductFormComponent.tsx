@@ -1,21 +1,12 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 interface Category {
   id: string;
   name: string;
-}
-
-interface Product {
-  id: string;
-  name: string;
-  description: string;
-  price: number;
-  category_id?: string;
-  image_url?: string;
-  stock_quantity: number;
 }
 
 interface ProductFormProps {
@@ -38,14 +29,7 @@ export default function ProductFormComponent({ productId }: ProductFormProps) {
   const [error, setError] = useState('');
   const router = useRouter();
 
-  useEffect(() => {
-    fetchCategories();
-    if (productId) {
-      fetchProduct();
-    }
-  }, [productId]);
-
-  const fetchCategories = async () => {
+  const fetchCategories = useCallback(async () => {
     try {
       const res = await fetch('/api/categories');
       if (!res.ok) throw new Error('Failed to fetch categories');
@@ -54,9 +38,9 @@ export default function ProductFormComponent({ productId }: ProductFormProps) {
     } catch (err) {
       console.error('Error loading categories:', err);
     }
-  };
+  }, []);
 
-  const fetchProduct = async () => {
+  const fetchProduct = useCallback(async () => {
     try {
       const res = await fetch(`/api/products/${productId}`);
       if (!res.ok) throw new Error('Failed to fetch product');
@@ -75,7 +59,18 @@ export default function ProductFormComponent({ productId }: ProductFormProps) {
     } finally {
       setFetching(false);
     }
-  };
+  }, [productId]);
+
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => {
+      void fetchCategories();
+      if (productId) {
+        void fetchProduct();
+      }
+    }, 0);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [fetchCategories, fetchProduct, productId]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -158,7 +153,10 @@ export default function ProductFormComponent({ productId }: ProductFormProps) {
               ))}
             </select>
             <p className="text-xs text-gray-500 mt-1">
-              Don't see your category? <a href="/admin/categories" className="text-blue-600 hover:underline">Create one</a>
+              Don&apos;t see your category?{' '}
+              <Link href="/admin/categories" className="text-blue-600 hover:underline">
+                Create one
+              </Link>
             </p>
           </div>
 

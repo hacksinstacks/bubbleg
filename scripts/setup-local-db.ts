@@ -10,6 +10,10 @@ import { promisify } from 'util';
 
 const execAsync = promisify(exec);
 
+function hasStderr(error: unknown): error is Error & { stderr: string } {
+  return error instanceof Error && 'stderr' in error && typeof error.stderr === 'string';
+}
+
 async function setupLocalDatabase() {
   console.log('🚀 Setting up local PostgreSQL database...\n');
 
@@ -39,8 +43,8 @@ async function setupLocalDatabase() {
         'psql -U postgres -h localhost -c "CREATE DATABASE bubble_g;" 2>/dev/null'
       );
       console.log('   ✓ Database created (or already exists)\n');
-    } catch (err: any) {
-      if (err.stderr && err.stderr.includes('already exists')) {
+    } catch (err: unknown) {
+      if (hasStderr(err) && err.stderr.includes('already exists')) {
         console.log('   ✓ Database already exists\n');
       } else {
         throw err;

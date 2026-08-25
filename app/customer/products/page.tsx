@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'next-i18next';
-import ProductCard from '@/components/ProductCard';
+import ProductCard from '@/components/customer-feature/ProductCard';
 import Link from 'next/link';
-import BubbleCard from '@/components/BubbleCard';
+import BubbleCard from '@/components/brand/BubbleCard';
 
 interface Product {
   id: string;
@@ -31,7 +31,8 @@ export default function ProductsPage() {
           const { data } = await response.json();
           setProducts(data);
         } else {
-          setError('Failed to fetch products');
+          const result = await response.json().catch(() => null);
+          setError(result?.error || 'Failed to fetch products');
         }
       } catch (err) {
         console.error('Error fetching products:', err);
@@ -81,7 +82,7 @@ export default function ProductsPage() {
         </BubbleCard>
       )}
 
-      {products.length === 0 && !loading && (
+      {products.length === 0 && !loading && !error && (
         <BubbleCard className="p-10 text-center">
           <p className="text-lg font-black text-[#212121]">
             {t('home.noProducts')}

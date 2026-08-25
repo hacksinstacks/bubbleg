@@ -1,31 +1,38 @@
 'use client';
-
-import { useState, useEffect } from 'react';
-import { useRouter, useParams } from 'next/navigation';
+//? This component is used for both adding a new category and editing an existing category based on the presence of categoryId prop. 
+//? It handles form state, loading states, and API interactions for creating/updating categories.
+import { useCallback, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 interface CategoryFormComponentProps {
   categoryId?: string;
 }
 
 export default function CategoryFormComponent({ categoryId }: CategoryFormComponentProps) {
+  //* Form state for category details
   const [formData, setFormData] = useState({
     name: '',
     description: '',
     image_url: '',
   });
+  //* 1.loader states
   const [loading, setLoading] = useState(false);
+  //* 2.fetching states
   const [fetching, setFetching] = useState(categoryId ? true : false);
+  //* 3.editing state
   const [isEditing, setIsEditing] = useState(!!categoryId);
+  //* 4.error state
   const [error, setError] = useState('');
   const router = useRouter();
-
-  useEffect(() => {
-    if (categoryId) {
-      fetchCategory();
-    }
-  }, [categoryId]);
-
-  const fetchCategory = async () => {
+//! useCallback memoizes fetchCategory so it's NOT recreated on every render.
+//! This is critical because fetchCategory is a dependency of useEffect.
+//! Without useCallback:
+//?   1. Component renders → fetchCategory function is created
+//?   2. useEffect sees "new" fetchCategory → runs and calls setFormData
+//?   3. setFormData triggers re-render → goes to step 1 (infinite loop!)
+//! With useCallback:
+//?   fetchCategory stays the same reference until categoryId changes → useEffect runs only when needed
+const fetchCategory = useCallback(async () => {
     try {
       const res = await fetch(`/api/categories/${categoryId}`);
       if (!res.ok) throw new Error('Failed to fetch category');
@@ -41,7 +48,17 @@ export default function CategoryFormComponent({ categoryId }: CategoryFormCompon
     } finally {
       setFetching(false);
     }
-  };
+  }, [categoryId]);
+//^ LIFECYCLE EVENTS
+  useEffect(() => {
+    if (categoryId) {
+      const timeoutId = window.setTimeout(() => {
+        void fetchCategory();
+      }, 0);
+
+      return () => window.clearTimeout(timeoutId);
+    }
+  }, [categoryId, fetchCategory]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

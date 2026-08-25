@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'next-i18next';
 import { useRouter } from 'next/navigation';
-import BubbleCard from './BubbleCard';
+import BubbleCard from '../brand/BubbleCard';
 
 interface OrderFormProps {
   productId: string;

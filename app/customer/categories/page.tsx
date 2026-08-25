@@ -7,4 +7,3 @@ export default function CategoriesPage() {
     </div>
   );
 }
-console.log("categories page");

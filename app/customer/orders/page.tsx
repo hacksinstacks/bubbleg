@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'next-i18next';
-import ProtectedRoute from '@/components/ProtectedRoute';
+import ProtectedRoute from '@/components/util/ProtectedRoute';
 import Link from 'next/link';
-import BubbleCard from '@/components/BubbleCard';
+import BubbleCard from '@/components/brand/BubbleCard';
 import { useRouter } from 'next/navigation';
 
 interface Order {
@@ -33,9 +33,7 @@ export default function OrdersPage() {
         const response = await fetch('/api/orders', {
           credentials: 'include',
         });
-        console.log('Fetch orders response status:', response.status);
         if (response.ok) {
-          console.log('Fetch orders response:', response);
           const { data } = await response.json();
           setOrders(data);
           // router.push('/customer/orders');
@@ -54,7 +52,7 @@ export default function OrdersPage() {
     };
 
     fetchOrders();
-  }, []);
+  }, [router]);
 
   const getStatusColor = (status: string) => {
     const colors: { [key: string]: string } = {
@@ -67,7 +65,7 @@ export default function OrdersPage() {
   };
 
   return (
-     <ProtectedRoute requiredRole="admin">
+    <ProtectedRoute requiredRole="customer">
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         <BubbleCard tone="yellow" className="mb-8 p-5 sm:p-6">
           <p className="bubble-badge bg-[#FCF8E8]">Bubble-G account</p>

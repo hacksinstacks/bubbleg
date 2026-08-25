@@ -1,4 +1,4 @@
-import { pgTable, uuid, text, integer, timestamp, serial, numeric, boolean } from 'drizzle-orm/pg-core';
+import { pgTable, uuid, text, integer, timestamp, numeric } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 
 // Users table

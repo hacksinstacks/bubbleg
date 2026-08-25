@@ -2,12 +2,14 @@ import { NextRequest, NextResponse } from 'next/server';
 import { DatabaseAdapter, initializeDatabase } from '@/lib/db-bridge';
 import { verifyToken } from '@/lib/jwt';
 import { getErrorMessage } from '@/lib/api-error';
-console.log('Products API route loaded');
+import { serializeProduct } from '@/lib/api-serializers';
+
 export async function GET() {
   try {
     await initializeDatabase();
     const data = await DatabaseAdapter.getAllProducts();
-    return NextResponse.json({ data }, { status: 200 });
+    console.log("we are here: trying to get product")
+    return NextResponse.json({ data: data.map(serializeProduct) }, { status: 200 });
   } catch (error: unknown) {
     return NextResponse.json(
       { error: getErrorMessage(error) },
@@ -32,11 +34,11 @@ export async function POST(request: NextRequest) {
     const { name, description, price, categoryId, category_id, imageUrl, image_url, stockQuantity, stock_quantity } = await request.json();
 
     // Support both camelCase and snake_case from frontend
-    const finalCategoryId = categoryId || category_id;
-    const finalImageUrl = imageUrl || image_url;
-    const finalStockQuantity = stockQuantity || stock_quantity || 0;
+    const finalCategoryId = categoryId ?? category_id;
+    const finalImageUrl = imageUrl ?? image_url;
+    const finalStockQuantity = stockQuantity ?? stock_quantity ?? 0;
 
-    if (!name || !price) {
+    if (!name || price === undefined || price === null) {
       return NextResponse.json(
         { error: 'Name and price are required' },
         { status: 400 }
@@ -55,7 +57,7 @@ export async function POST(request: NextRequest) {
       createdBy: decoded.userId,
     });
 
-    return NextResponse.json({ data }, { status: 201 });
+    return NextResponse.json({ data: serializeProduct(data) }, { status: 201 });
   } catch (error: unknown) {
     return NextResponse.json(
       { error: getErrorMessage(error) },

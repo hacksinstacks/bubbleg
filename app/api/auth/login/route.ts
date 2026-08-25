@@ -132,7 +132,7 @@ export async function POST(request: NextRequest) {
         email: data.user.email,
         role,
       });
-console.log('Generated token:', token);
+
       // Set token in cookie
       const response = NextResponse.json(
         {

@@ -1,13 +1,13 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import Image from 'next/image';
-import Link from 'next/link';
-import { useTranslation } from 'next-i18next';
-import BrandLogo from '@/components/BrandLogo';
-import BubbleCard from '@/components/BubbleCard';
-import LanguageSwitcher from '@/components/LanguageSwitcher';
-import ProductCard from '@/components/ProductCard';
+import { useState, useEffect } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { useTranslation } from "next-i18next";
+import BrandLogo from "@/components/brand/BrandLogo";
+import BubbleCard from "@/components/brand/BubbleCard";
+import LanguageSwitcher from "@/components/customer-feature/LanguageSwitcher";
+import ProductCard from "@/components/customer-feature/ProductCard";
 
 interface Product {
   id: string;
@@ -19,39 +19,41 @@ interface Product {
 
 const retailGroups = [
   {
-    title: 'Atta, chawal, dal',
-    detail: 'Daily ration staples with clear rates and quick reorder.',
-    accent: 'bg-[#EEDAC1]',
+    title: "Atta, chawal, dal",
+    detail: "Daily ration staples with clear rates and quick reorder.",
+    accent: "bg-[#EEDAC1]",
   },
   {
-    title: 'Masale and dry goods',
-    detail: 'Haldi, mirch, jeera, tea, sugar and shop essentials.',
-    accent: 'bg-[#F0362C] text-white',
+    title: "Masale and dry goods",
+    detail: "Haldi, mirch, jeera, tea, sugar and shop essentials.",
+    accent: "bg-[#F0362C] text-white",
   },
   {
-    title: 'Polythene and packing',
-    detail: 'Carry bags, wrappers, packets and counter supplies.',
-    accent: 'bg-[#3B7E4F] text-white',
+    title: "Polythene and packing",
+    detail: "Carry bags, wrappers, packets and counter supplies.",
+    accent: "bg-[#3B7E4F] text-white",
   },
 ];
 
-const steps = ['Scan', 'Browse', 'Order', 'Pay on delivery'];
+const steps = ["Scan", "Browse", "Order", "Pay on delivery"];
 
 export default function Home() {
-  const { t } = useTranslation('common');
+  const { t } = useTranslation("common");
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const response = await fetch('/api/products');
+        const response = await fetch("/api/products");
+        console.log("are we here : resposnse");
         if (response.ok) {
+          console.log("are we here : resposnse");
           const { data } = await response.json();
           setProducts((data || []).slice(0, 6)); // Show only first 6 products
         }
       } catch (err) {
-        console.error('Error fetching products:', err);
+        console.error("Error fetching products:", err);
       } finally {
         setLoading(false);
       }
@@ -86,7 +88,9 @@ export default function Home() {
           <div className="space-y-6">
             <div className="flex flex-wrap gap-2">
               <span className="bubble-badge">West Delhi retail channel</span>
-              <span className="bubble-badge bg-[#FFE194]">Free delivery over ₹5000</span>
+              <span className="bubble-badge bg-[#FFE194]">
+                Free delivery over ₹5000
+              </span>
             </div>
 
             <div className="space-y-4">
@@ -108,13 +112,13 @@ export default function Home() {
                 href="/customer/products"
                 className="bubble-button px-6 py-3 text-base"
               >
-                {t('home.startShopping')}
+                {t("home.startShopping")}
               </Link>
               <Link
                 href="/auth/login"
                 className="bubble-button bubble-button-orange px-6 py-3 text-base"
               >
-                {t('auth.customerLogin')}
+                {t("auth.customerLogin")}
               </Link>
             </div>
 
@@ -156,9 +160,7 @@ export default function Home() {
                 >
                   In stock
                 </div>
-                <h2 className="bubble-section-title text-2xl">
-                  {group.title}
-                </h2>
+                <h2 className="bubble-section-title text-2xl">{group.title}</h2>
                 <p className="mt-3 text-sm font-semibold leading-6 text-[#212121]/75">
                   {group.detail}
                 </p>
@@ -238,12 +240,14 @@ export default function Home() {
               />
             </div>
             <div>
-              <p className="bubble-badge bg-[#FFE194]">D-181, Shakurpur North</p>
+              <p className="bubble-badge bg-[#FFE194]">
+                D-181, Shakurpur North
+              </p>
               <h2 className="mt-4 text-3xl font-black leading-tight text-[#212121]">
                 Built for customers who already know the local counter.
               </h2>
               <p className="mt-3 text-base font-semibold leading-7 text-[#212121]/75">
-                Bubble-G keeps the familiar shop-bill feeling, then makes
+                Bubble-G keeps th2 e familiar shop-bill feeling, then makes
                 product browsing and order tracking easier on mobile.
               </p>
             </div>

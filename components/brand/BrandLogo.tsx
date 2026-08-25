@@ -14,13 +14,13 @@ export default function BrandLogo({
 }: BrandLogoProps) {
   const logo = (
     <span className={`flex items-center gap-3 ${className}`}>
-      <span className="relative block h-12 w-32 overflow-hidden rounded-[6px] border-2 border-[#212121] bg-[#FCF8E8] sm:h-14 sm:w-40">
+      <span className="relative block h-12 w-32 overflow-hidden rounded-[6px] border-2 border-[#212121] bg-[#FCF8E8] sm:h-14 sm:w-40 flex items-center justify-center pb-2">
         <Image
-          src="/brand/bubbleg-vintage-logo.png"
+          src="/brand/logo-dark-mode.png"
           alt="Bubble-G logo"
-          fill
-          sizes="160px"
-          className="object-contain"
+          height={48}
+          width={150}
+          className="object-contain "
           priority
         />
       </span>
