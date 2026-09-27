@@ -36,7 +36,7 @@ const retailGroups = [
 ];
 
 const steps = ["Scan", "Browse", "Order", "Pay on delivery"];
-
+//* Wrap this home page component in a seperate file and import it in the page.tsx file. This will help in keeping the code clean and organized.
 export default function Home() {
   const { t } = useTranslation("common");
   const [products, setProducts] = useState<Product[]>([]);
@@ -46,9 +46,7 @@ export default function Home() {
     const fetchProducts = async () => {
       try {
         const response = await fetch("/api/products");
-        console.log("are we here : resposnse");
         if (response.ok) {
-          console.log("are we here : resposnse");
           const { data } = await response.json();
           setProducts((data || []).slice(0, 6)); // Show only first 6 products
         }
@@ -79,12 +77,18 @@ export default function Home() {
           >
             Shop owner
           </Link>
+          <Link
+            href="/auth/login"
+            className="hidden px-3 py-2 text-sm font-black text-[#A62446] underline decoration-double underline-offset-4 sm:inline-flex"
+          >
+            Customer Login
+          </Link>
           <LanguageSwitcher showLabel={false} />
         </nav>
       </header>
 
       <main>
-        <section className="mx-auto grid max-w-7xl gap-8 px-4 pb-10 pt-2 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:pb-16">
+        <section className="mx-auto grid max-w-7xl gap-32 px-4 pb-10 pt-2 sm:px-6 lg:grid-cols-[1.05fr_0.6fr] lg:items-center lg:pb-16 space-between">
           <div className="space-y-6">
             <div className="flex flex-wrap gap-2">
               <span className="bubble-badge">West Delhi retail channel</span>
@@ -137,23 +141,19 @@ export default function Home() {
             </div>
           </div>
 
-          <BubbleCard className="overflow-hidden p-3">
-            <div className="relative aspect-[1494/704] w-full overflow-hidden rounded-[6px] bg-[#FCF8E8]">
-              <Image
-                src="/brand/bubbleg-screen-concepts.png"
-                alt="Bubble-G retro web app concept screens"
-                fill
-                sizes="(min-width: 1024px) 46vw, 100vw"
-                className="object-cover"
-                priority
-              />
-            </div>
-          </BubbleCard>
+          {/* <div className="relative aspect-[1494/704] w-full overflow-hidden rounded-[6px] bg-[#FCF8E8]"> */}
+          <Image
+            src="/brand/baccha.png"
+            alt="Bubble-G retro web app concept screens"
+            height={704}
+            width={700}
+          />
+          {/* </div> */}
         </section>
 
         <section className="border-y-2 border-[#A62446] bg-[#FCF8E8]/88 py-10">
-          <div className="mx-auto grid max-w-7xl gap-4 px-4 sm:px-6 md:grid-cols-3">
-            {retailGroups.map((group) => (
+          <div className="mx-auto grid max-w-7xl px-4 sm:px-6 md:grid-cols-7 gap-6">
+            {/* {retailGroups.map((group) => (
               <BubbleCard key={group.title} className="p-5">
                 <div
                   className={`mb-4 inline-flex rounded-[8px] border-2 border-[#212121] px-3 py-2 text-sm font-black ${group.accent}`}
@@ -165,7 +165,86 @@ export default function Home() {
                   {group.detail}
                 </p>
               </BubbleCard>
-            ))}
+            ))} */}
+
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+          </div>
+        </section>
+        <section className="border-y-2 border-[#A62446] bg-[#FCF8E8]/88 py-10">
+          <div className="mx-auto grid max-w-7xl px-4 sm:px-6 md:grid-cols-7 gap-6">
+            {/* {retailGroups.map((group) => (
+              <BubbleCard key={group.title} className="p-5">
+                <div
+                  className={`mb-4 inline-flex rounded-[8px] border-2 border-[#212121] px-3 py-2 text-sm font-black ${group.accent}`}
+                >
+                  In stock
+                </div>
+                <h2 className="bubble-section-title text-2xl">{group.title}</h2>
+                <p className="mt-3 text-sm font-semibold leading-6 text-[#212121]/75">
+                  {group.detail}
+                </p>
+              </BubbleCard>
+            ))} */}
+
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+          </div>
+        </section>
+        <section className="border-y-2 border-[#A62446] bg-[#FCF8E8]/88 py-10">
+          <div className="mx-auto grid max-w-7xl px-4 sm:px-6 md:grid-cols-7 gap-6">
+            {/* {retailGroups.map((group) => (
+                <BubbleCard key={group.title} className="p-5">
+                  <div
+                    className={`mb-4 inline-flex rounded-[8px] border-2 border-[#212121] px-3 py-2 text-sm font-black ${group.accent}`}
+                  >
+                    In stock
+                  </div>
+                  <h2 className="bubble-section-title text-2xl">{group.title}</h2>
+                  <p className="mt-3 text-sm font-semibold leading-6 text-[#212121]/75">
+                    {group.detail}
+                  </p>
+                </BubbleCard>
+              ))} */}
+
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
+            <BubbleCard className="h-40 w-30">hi</BubbleCard>
           </div>
         </section>
 

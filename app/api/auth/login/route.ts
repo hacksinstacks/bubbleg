@@ -1,170 +1,101 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { supabaseAdmin, supabaseAuth } from '@/lib/supabase';
-import { generateToken } from '@/lib/jwt';
-import { getDatabaseErrorMessage, getErrorMessage } from '@/lib/api-error';
-import { DatabaseAdapter } from '@/lib/db/adapter';
-import { initializeDatabase } from '@/lib/db/index';
-import bcrypt from 'bcryptjs';
+import { NextRequest, NextResponse } from "next/server";
+import { generateToken } from "@/lib/jwt";
+import { getErrorMessage, getDatabaseErrorMessage } from "@/lib/api-error";
+import { DatabaseAdapter } from "@/lib/db/adapter";
+import { initializeDatabase } from "@/lib/db/index";
+import bcryptjs from "bcryptjs";
+import { supabaseAdmin, supabaseAuth } from "@/lib/supabase";
 
 export async function POST(request: NextRequest) {
   try {
-    const { email, password } = await request.json();
+    const { email, password } = await request.json(); //! took inputs from user
 
+    //! Validation
     if (!email || !password) {
       return NextResponse.json(
-        { error: 'Email and password are required' },
-        { status: 400 }
+        { error: "Email and password are required" },
+        { status: 400 },
       );
     }
 
-    // Initialize database
-    await initializeDatabase();
-
-    const isLocal = process.env.DATABASE_TYPE === 'local';
-
+    //! Deciding database to configure
+    const isLocal = process.env.DATABASE_TYPE;
     if (isLocal) {
-      //* ✅ LOCAL POSTGRESQL LOGIN
-      const user = await DatabaseAdapter.getUserByEmail(email);
-
-      if (!user) {
-        return NextResponse.json(
-          { error: 'Invalid email or password' },
-          { status: 401 }
-        );
-      }
-
-      const passwordMatch = await bcrypt.compare(password, user.passwordHash);
-      if (!passwordMatch) {
-        return NextResponse.json(
-          { error: 'Invalid email or password' },
-          { status: 401 }
-        );
-      }
-
-      const role = user.role === 'admin' ? 'admin' : 'customer';
-
-      // Generate JWT token
-      const token = generateToken({
-        userId: user.id,
-        email: user.email,
-        role,
-      });
-
-      const response = NextResponse.json(
-        {
-          success: true,
-          user: {
-            id: user.id,
-            email: user.email,
-            role,
-            token,
-          },
-        },
-        { status: 200 }
-      );
-
-      response.cookies.set('auth_token', token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        maxAge: 7 * 24 * 60 * 60,
-      });
-
-      return response;
-    }
-/**
- * *If not local, use Supabase for authentication
- */
-    // ✅ SUPABASE LOGIN
-    const { data, error } = await supabaseAuth.auth.signInWithPassword({
-      email,
-      password,
-    });
-
-    if (error) {
-      return NextResponse.json(
-        { error: 'Invalid email or password' },
-        { status: 401 }
-      );
+      return userLoginLocal(email, password);
     }
 
-    if (data.user) {
-      const { data: userData, error: userError } = await supabaseAdmin
-        .from('users')
-        .select('role')
-        .eq('id', data.user.id)
-        .maybeSingle();
-
-      if (userError) {
-        return NextResponse.json(
-          { error: getDatabaseErrorMessage(userError) },
-          { status: 500 }
-        );
-      }
-
-      const role = userData?.role === 'admin' ? 'admin' : 'customer';
-
-      if (!userData) {
-        const { error: profileError } = await supabaseAdmin
-          .from('users')
-          .upsert(
-            [
-              {
-                id: data.user.id,
-                email: data.user.email || email,
-                role,
-              },
-            ],
-            { onConflict: 'id' }
-          );
-
-        if (profileError) {
-          return NextResponse.json(
-            { error: getDatabaseErrorMessage(profileError) },
-            { status: 500 }
-          );
-        }
-      }
-
-      // Generate JWT token
-      const token = generateToken({
-        userId: data.user.id,
-        email: data.user.email,
-        role,
-      });
-
-      // Set token in cookie
-      const response = NextResponse.json(
-        {
-          success: true,
-          user: {
-            id: data.user.id,
-            email: data.user.email,
-            role,
-            
-          },
-        },
-        { status: 200 }
-      );
-
-      response.cookies.set('auth_token', token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        maxAge: 7 * 24 * 60 * 60, // 7 days
-      });
-
-      return response;
-    }
-
-    return NextResponse.json(
-      { error: 'Login failed' },
-      { status: 401 }
-    );
+    // return userLoginSupabase(email, password)
   } catch (error: unknown) {
+    console.error("Login error:", error);
     return NextResponse.json(
       { error: getErrorMessage(error) },
-      { status: 500 }
+      { status: 500 },
+    );
+  }
+}
+
+async function userLoginLocal(email: string, password: string) {
+  try {
+    await initializeDatabase();
+
+    const existingUser = await DatabaseAdapter.getUserByEmail(email);
+
+    if (!existingUser) {
+      console.error("This email is not registered with us,please signup first");
+      return NextResponse.json(
+        { error: "Invalid email or password" },
+        { status: 400 },
+      );
+    }
+
+    const isPasswordValid = await bcryptjs.compare(
+      password,
+      existingUser.passwordHash,
+    );
+    if (!isPasswordValid) {
+      return NextResponse.json({ error: "Wrong Password!" }, { status: 401 });
+    }
+
+    // Customer route should only allow customer role.
+    if (existingUser.role !== "customer") {
+      return NextResponse.json(
+        { error: "Customer login required" },
+        { status: 403 },
+      );
+    }
+    // * GENERATING TOKEN TO STORE IN COOKIES
+    const token = generateToken({
+      userId: existingUser.id,
+      email: existingUser.email,
+      role: existingUser.role,
+    });
+    console.log(token);
+    // * STORING USER DETAILS TO CONFIRM SUCCESSFUL RESPONSE
+    const response = NextResponse.json(
+      {
+        success: true,
+        user: {
+          userId: existingUser.id,
+          email: existingUser.email,
+          role: existingUser.role,
+        },
+      },
+      { status: 200 },
+    );
+    // * STORING JWT TOKEN IN RESPONSE BROWSER COOKIE AREA
+    response.cookies.set("auth_token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 7 * 24 * 60 * 60,
+      path: "/",
+    });
+    return response;
+  } catch (error: unknown) {
+    console.error("login error Local ", error);
+    return NextResponse.json(
+      { error: getErrorMessage(error) },
+      { status: 500 },
     );
   }
 }

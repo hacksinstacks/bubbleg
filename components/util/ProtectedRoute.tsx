@@ -1,28 +1,33 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
-  requiredRole?: 'customer' | 'admin';
+  requiredRole?: "customer" | "admin";
 }
 
 interface AuthUser {
-  role: 'customer' | 'admin';
+  role: "customer" | "admin";
 }
 
-export default function ProtectedRoute({ children, requiredRole }: ProtectedRouteProps) {
+export default function ProtectedRoute({
+  children,
+  requiredRole,
+}: ProtectedRouteProps) {
   const router = useRouter();
   const [isAuthorized, setIsAuthorized] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    //^ Writing check auth function
     const checkAuth = async () => {
-      const loginPath = requiredRole === 'admin' ? '/auth/admin-login' : '/auth/login';
+      const loginPath =
+        requiredRole === "admin" ? "/auth/admin-login" : "/auth/login";
       try {
-        const response = await fetch('/api/auth/me', {
-          credentials: 'include',
+        const response = await fetch("/api/auth/me", {
+          credentials: "include",
         });
 
         if (!response.ok) {
@@ -44,9 +49,9 @@ export default function ProtectedRoute({ children, requiredRole }: ProtectedRout
         setIsLoading(false);
       }
     };
-
+    //^ then running it with in useEffect
     checkAuth();
-  }, [router, requiredRole]);
+  }, [router, requiredRole]); // ^this function will render when these value varies
 
   if (isLoading) {
     return (

@@ -1,26 +1,26 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { supabaseAdmin, supabaseAuth } from '@/lib/supabase';
-import { generateToken } from '@/lib/jwt';
-import { getDatabaseErrorMessage, getErrorMessage } from '@/lib/api-error';
-import { DatabaseAdapter } from '@/lib/db/adapter';
-import { initializeDatabase } from '@/lib/db/index';
-import bcrypt from 'bcryptjs';
+import { NextRequest, NextResponse } from "next/server";
+import { supabaseAdmin, supabaseAuth } from "@/lib/supabase";
+import { generateToken } from "@/lib/jwt";
+import { getDatabaseErrorMessage, getErrorMessage } from "@/lib/api-error";
+import { DatabaseAdapter } from "@/lib/db/adapter";
+import { initializeDatabase } from "@/lib/db/index";
+import bcrypt from "bcryptjs";
 
 export async function POST(request: NextRequest) {
   try {
     const { email, password } = await request.json();
-
+    console.log("Admin login attempt:", password);
     if (!email || !password) {
       return NextResponse.json(
-        { error: 'Email and password are required' },
-        { status: 400 }
+        { error: "Email and password are required" },
+        { status: 400 },
       );
     }
 
     // ✅ INITIALIZE DATABASE FIRST
     await initializeDatabase();
 
-    const isLocal = process.env.DATABASE_TYPE === 'local';
+    const isLocal = process.env.DATABASE_TYPE === "local";
 
     let userId: string;
     let userRole: string;
@@ -30,23 +30,23 @@ export async function POST(request: NextRequest) {
 
       if (!user) {
         return NextResponse.json(
-          { error: 'Invalid email or password' },
-          { status: 401 }
+          { error: "Invalid email or password" },
+          { status: 401 },
         );
       }
 
       const passwordMatch = await bcrypt.compare(password, user.passwordHash);
       if (!passwordMatch) {
         return NextResponse.json(
-          { error: 'Invalid email or password' },
-          { status: 401 }
+          { error: "Invalid email or password" },
+          { status: 401 },
         );
       }
 
-      if (user.role !== 'admin') {
+      if (user.role !== "admin") {
         return NextResponse.json(
-          { error: 'Admin access required' },
-          { status: 403 }
+          { error: "Admin access required" },
+          { status: 403 },
         );
       }
 
@@ -60,35 +60,32 @@ export async function POST(request: NextRequest) {
 
       if (error) {
         return NextResponse.json(
-          { error: 'Invalid email or password' },
-          { status: 401 }
+          { error: "Invalid email or password" },
+          { status: 401 },
         );
       }
 
       if (!data.user) {
-        return NextResponse.json(
-          { error: 'Login failed' },
-          { status: 401 }
-        );
+        return NextResponse.json({ error: "Login failed" }, { status: 401 });
       }
 
       const { data: userData, error: userError } = await supabaseAdmin
-        .from('users')
-        .select('role')
-        .eq('id', data.user.id)
+        .from("users")
+        .select("role")
+        .eq("id", data.user.id)
         .maybeSingle();
 
       if (userError) {
         return NextResponse.json(
           { error: getDatabaseErrorMessage(userError) },
-          { status: 500 }
+          { status: 500 },
         );
       }
 
-      if (userData?.role !== 'admin') {
+      if (userData?.role !== "admin") {
         return NextResponse.json(
-          { error: 'Admin access required' },
-          { status: 403 }
+          { error: "Admin access required" },
+          { status: 403 },
         );
       }
 
@@ -111,13 +108,13 @@ export async function POST(request: NextRequest) {
           role: userRole,
         },
       },
-      { status: 200 }
+      { status: 200 },
     );
 
-    response.cookies.set('admin_token', token, {
+    response.cookies.set("admin_token", token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
       maxAge: 7 * 24 * 60 * 60,
     });
 
@@ -125,7 +122,7 @@ export async function POST(request: NextRequest) {
   } catch (error: unknown) {
     return NextResponse.json(
       { error: getErrorMessage(error) },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
